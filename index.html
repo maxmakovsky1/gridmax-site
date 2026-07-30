@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridMax</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg0: #060d18;
+      --bg1: #0d1520;
+      --border: #1a3352;
+      --text: #dce8f5;
+      --muted: #3d5a78;
+      --blue: #38bdf8;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+
+    body {
+      background: var(--bg0);
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- LOGIN GATE ---------- */
+    .gate {
+      position: fixed;
+      inset: 0;
+      background: var(--bg0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 360px;
+      max-width: 90vw;
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 28px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .wordmark {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.18em;
+    }
+
+    .subtitle {
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 0.16em;
+      margin-top: 4px;
+    }
+
+    .label {
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 0.18em;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .field {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg0);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 10px 12px;
+      width: 100%;
+      outline: none;
+      letter-spacing: 0.04em;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .field:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+
+    .signin {
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      padding: 11px 14px;
+      border-radius: 2px;
+      cursor: pointer;
+      border: 1px solid var(--blue);
+      background: #38bdf822;
+      color: var(--blue);
+      transition: all .15s;
+    }
+    .signin:hover { background: #38bdf833; }
+    .signin:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    .error {
+      display: none;
+      font-size: 9px;
+      color: var(--err);
+      letter-spacing: 0.12em;
+      margin-top: -8px;
+    }
+    .error.show { display: block; }
+
+    .footer {
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      line-height: 1.5;
+    }
+
+    /* ---------- FLYER ---------- */
+    .flyer {
+      display: none;
+      min-height: 100%;
+      padding: 56px 24px 72px;
+    }
+    .sheet {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .signout {
+      font-family: inherit;
+      font-size: 8px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .signout:hover { color: var(--blue); }
+
+    .hero-mark {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--text);
+    }
+    .hero-line {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.7;
+      color: var(--text);
+      margin-top: 18px;
+      max-width: 640px;
+    }
+    .anchor {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--blue);
+      margin-top: 16px;
+    }
+
+    .sec { margin-top: 40px; }
+    .eyebrow {
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    p.body {
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text);
+      margin: 0 0 14px;
+    }
+    .list { list-style: none; padding: 0; margin: 0; }
+    .list li {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text);
+      padding-left: 20px;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .list li::before {
+      content: "\203A";
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+    }
+
+    .std {
+      border-left: 1px solid var(--border);
+      padding: 2px 0 2px 18px;
+      margin-bottom: 22px;
+    }
+    .std .name {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    .std .desc {
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text);
+      margin: 0;
+    }
+    .locked {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+
+    .page-footer {
+      margin-top: 52px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .page-footer a { color: var(--blue); text-decoration: none; }
+
+    @media (max-width: 520px) {
+      .hero-mark { font-size: 22px; }
+      .hero-line { font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ LOGIN GATE (cosmetic, client-side only) ============ -->
+  <div class="gate" id="gate">
+    <div class="card">
+      <div>
+        <div class="wordmark">GRIDMAX</div>
+        <div class="subtitle">OPERATOR AUTHENTICATION</div>
+      </div>
+
+      <div>
+        <div class="label">Username</div>
+        <input class="field" id="user" type="text" autocomplete="off" autofocus />
+      </div>
+
+      <div>
+        <div class="label">Password</div>
+        <input class="field" id="pw" type="password" autocomplete="off" />
+      </div>
+
+      <div class="error" id="err">ACCESS DENIED &middot; INVALID CREDENTIALS</div>
+
+      <button class="signin" id="btn" type="button">SIGN IN</button>
+
+      <div class="footer">
+        UFGS 26 37 13 &sect;2.1.4.3, TERTIARY CONTROL<br />
+        IDENTITY-BOUND AUDIT TRAIL (UFC 4-010-06)
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FLYER (D42-clean public content) ============ -->
+  <div class="flyer" id="flyer">
+    <div class="sheet">
+      <div class="topbar">
+        <div class="hero-mark">GRIDMAX</div>
+        <button class="signout" id="signout" type="button">SIGN OUT</button>
+      </div>
+
+      <div class="hero-line">
+        Edge-deployed AI software for resilient installation microgrids at fixed DoD installations.
+      </div>
+      <div class="anchor">Standards-anchored &middot; Edge-native &middot; Air-gap capable</div>
+
+      <div class="sec">
+        <div class="eyebrow">What GridMax is</div>
+        <p class="body">
+          GridMax is the Tertiary Control component of a microgrid control system. It produces
+          long-horizon recommendations across all eight Tertiary functions defined by UFGS 26 37 13
+          Section 2.1.4.3: Energy Optimization, Grid Interaction, Demand Response, Fuel Management,
+          Curtailment Requests, HMI and Visualization, Real-time Analytics, and Renewable Energy
+          Forecasting. The Secondary controller and the operator execute. GridMax does not command
+          equipment directly; it advises.
+        </p>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">What GridMax is not</div>
+        <ul class="list">
+          <li>Not a tactical microgrid product.</li>
+          <li>Not a Primary or Secondary controller.</li>
+          <li>Not cloud-anchored in any component. There is no GridMax-owned cloud layer of any kind.</li>
+          <li>Not a one-off custom integration. The product is built to operate across the UFC 3-550-04 and UFGS 26 37 13 installation microgrid population.</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">Standards anchoring</div>
+        <p class="body">Every GridMax compliance claim traces to a specific section of a specific document.</p>
+
+        <div class="std">
+          <div class="name">UFC 3-550-04</div>
+          <p class="desc">
+            Resilient Installation Microgrid Design, Change 1, 6 January 2026. Chapter 3 defines
+            eleven performance metrics for the resilient installation microgrid. GridMax addresses
+            these within its Tertiary Control scope: nine of the eleven are present, one is partial,
+            and power quality is not applicable by architecture, a Primary and Secondary control function.
+          </p>
+        </div>
+
+        <div class="std">
+          <div class="name">UFGS 26 37 13</div>
+          <p class="desc">
+            Microgrid Control Systems, February 2024. Defines the three-level Primary, Secondary,
+            and Tertiary control architecture. GridMax provides the Tertiary Control component per
+            Section 2.1.4.3, which enumerates eight Tertiary functions. All eight are implemented
+            end to end.
+          </p>
+        </div>
+
+        <div class="std">
+          <div class="name">MIL-STD-3071</div>
+          <p class="desc">
+            Tactical Microgrid Standard, Change 2 Draft, September 2025. One of five supported
+            protocol transports per UFGS 26 37 13 Section 2.3.9. GridMax operates as a Control
+            Service per MIL-STD-3071 Section 4.9.2 at TMS-compatible installations.
+          </p>
+        </div>
+
+        <p class="locked">
+          The standards stack is locked. Scope expansion outside it requires primary-source justification.
+        </p>
+      </div>
+
+      <div class="sec">
+        <div class="eyebrow">Why it matters</div>
+        <p class="body">
+          UFC 3-550-04 codifies the resilient-microgrid design discipline for permanent installations:
+          endurance, energy surety, N-1 contingency adequacy, operational visibility, cybersecurity,
+          and grid-connected economic operation. UFGS 26 37 13 codifies the three-level control
+          architecture that makes the design implementable. The standards exist; the conforming
+          Tertiary Control product for installation microgrids has been an open vendor opportunity.
+          GridMax is that product.
+        </p>
+        <p class="body">
+          Adjacent incumbents address the broader microgrid control space. None ships a
+          standards-anchored Tertiary Control component built specifically for the UFC 3-550-04 and
+          UFGS 26 37 13 installation-microgrid mission.
+        </p>
+      </div>
+
+      <div class="page-footer">
+        UFGS 26 37 13 &sect;2.1.4.3, TERTIARY CONTROL &middot; IDENTITY-BOUND AUDIT TRAIL (UFC 4-010-06)<br />
+        CONTACT &middot; <a href="mailto:max@gridmaxtech.com">max@gridmaxtech.com</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------------------------------------------
+    // COSMETIC GATE ONLY. This runs entirely in the browser and has no
+    // backend, no real authentication, and no connection to any GridMax
+    // system. The access phrase below is visible in page source, so it
+    // is NOT security. It is safe here because the only thing behind the
+    // gate is the public flyer, which is already cleared for release.
+    // Change the phrase to whatever you want. Do not put anything
+    // non-public behind this gate, and never use real credentials here.
+    // -----------------------------------------------------------------
+    const ACCESS_CODE = "Operator";
+
+    const gate = document.getElementById('gate');
+    const flyer = document.getElementById('flyer');
+    const pw = document.getElementById('pw');
+    const err = document.getElementById('err');
+
+    function attempt() {
+      if (pw.value === ACCESS_CODE) {
+        gate.style.display = 'none';
+        flyer.style.display = 'block';
+        window.scrollTo(0, 0);
+      } else {
+        err.classList.add('show');
+        pw.value = '';
+        pw.focus();
+      }
+    }
+
+    function signout() {
+      flyer.style.display = 'none';
+      gate.style.display = 'flex';
+      err.classList.remove('show');
+      pw.value = '';
+      document.getElementById('user').focus();
+    }
+
+    document.getElementById('btn').addEventListener('click', attempt);
+    document.getElementById('signout').addEventListener('click', signout);
+    ['user', 'pw'].forEach(function (id) {
+      document.getElementById(id).addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') attempt();
+      });
+    });
+  </script>
+</body>
+</html>
